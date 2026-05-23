@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>⚡ CIPHER — Rock Paper Scissors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<canvas id="c"></canvas>
+<div id="trail"></div>
+<div id="cursor"></div>
+
+<!-- ═══════════════ LOGIN ═══════════════ -->
+<section class="screen on" id="sLogin">
+  <div class="card login-card">
+    <div class="emblem">
+      <svg viewBox="0 0 80 80" width="80" height="80">
+        <polygon points="40,4 76,22 76,58 40,76 4,58 4,22" fill="none" stroke="url(#hg)" stroke-width="1.5"/>
+        <polygon points="40,14 66,28 66,52 40,66 14,52 14,28" fill="none" stroke="url(#hg)" stroke-width="0.8" opacity="0.5"/>
+        <text x="40" y="46" text-anchor="middle" font-family="Orbitron" font-size="18" font-weight="900" fill="url(#hg)">✦</text>
+        <defs>
+          <linearGradient id="hg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00e5ff"/>
+            <stop offset="50%" stop-color="#b44aff"/>
+            <stop offset="100%" stop-color="#ff2d78"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <h1 class="wordmark">CIPHER</h1>
+    <p class="tagline">R O C K · P A P E R · S C I S S O R</p>
+    <div class="field-wrap">
+      <input id="uInput" class="field" type="text" maxlength="18" autocomplete="off" placeholder="YOUR CODENAME" spellcheck="false"/>
+      <span class="field-bar"></span>
+    </div>
+    <p class="err" id="loginErr"></p>
+    <button class="btn-neon" id="loginBtn">INITIATE <span class="btn-arrow">→</span></button>
+  </div>
+</section>
+
+<!-- ═══════════════ MODE ═══════════════ -->
+<section class="screen" id="sMode">
+  <div class="card mode-card">
+    <p class="greet" id="greet"></p>
+    <h2 class="section-h">SELECT ROUNDS</h2>
+    <div class="round-grid">
+      <button class="round-tile" data-r="5" onclick="pickRounds(5)">
+        <span class="rnum">5</span>
+        <span class="rlabel">ROUNDS</span>
+        <div class="tile-glow"></div>
+      </button>
+      <button class="round-tile" data-r="10" onclick="pickRounds(10)">
+        <span class="rnum">10</span>
+        <span class="rlabel">ROUNDS</span>
+        <div class="tile-glow"></div>
+      </button>
+    </div>
+    <button class="btn-neon" id="goBtn" disabled onclick="startGame()">ENGAGE <span class="btn-arrow">→</span></button>
+    <button class="btn-ghost" onclick="doLogout()">← LOGOUT</button>
+  </div>
+</section>
+
+<!-- ═══════════════ GAME ═══════════════ -->
+<section class="screen" id="sGame">
+  <!-- HUD -->
+  <header class="hud">
+    <div class="hud-side">
+      <span class="hud-tag">PLAYER</span>
+      <span class="hud-name" id="hName"></span>
+    </div>
+    <div class="hud-mid">
+      <span class="rnd-lbl" id="rndLbl">ROUND 1</span>
+      <div class="scoreboard">
+        <span class="sval" id="sUser">0</span>
+        <span class="sdiv">:</span>
+        <span class="sval" id="sCpu">0</span>
+      </div>
+    </div>
+    <div class="hud-side right">
+      <span class="hud-tag">CIPHER AI</span>
+      <span class="hud-name cpu">CPU</span>
+    </div>
+  </header>
+
+  <!-- ARENA -->
+  <div class="arena">
+    <div class="fighter" id="fUser">
+      <div class="f-orb" id="oUser"><span id="iUser">?</span></div>
+      <p class="f-name">YOU</p>
+    </div>
+    <div class="versus">
+      <span class="vs-text">VS</span>
+      <div class="vs-ring"></div>
+      <div class="vs-ring r2"></div>
+    </div>
+    <div class="fighter" id="fCpu">
+      <div class="f-orb" id="oCpu"><span id="iCpu">?</span></div>
+      <p class="f-name cpu">CPU</p>
+    </div>
+  </div>
+
+  <!-- RESULT LINE -->
+  <div class="result-line" id="resultLine"></div>
+
+  <!-- CHOICE PANEL -->
+  <div class="choice-dock">
+    <p class="dock-hint" id="dockHint">CHOOSE YOUR WEAPON</p>
+    <div class="weapon-row">
+      <button class="weapon-btn" data-w="rock" onclick="choose('rock')">
+        <span class="w-emoji">🪨</span>
+        <span class="w-label">ROCK</span>
+        <div class="w-bg"></div>
+      </button>
+      <button class="weapon-btn" data-w="paper" onclick="choose('paper')">
+        <span class="w-emoji">📄</span>
+        <span class="w-label">PAPER</span>
+        <div class="w-bg"></div>
+      </button>
+      <button class="weapon-btn" data-w="scissor" onclick="choose('scissor')">
+        <span class="w-emoji">✂️</span>
+        <span class="w-label">SCISSOR</span>
+        <div class="w-bg"></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+</section>
+
+<!-- ═══════════════ END ═══════════════ -->
+<section class="screen" id="sEnd">
+  <div class="card end-card">
+    <div class="end-trophy" id="endTrophy"></div>
+    <h2 class="end-title" id="endTitle"></h2>
+    <div class="end-score-row">
+      <div class="end-score-box">
+        <span class="escore" id="eUser">0</span>
+        <span class="ename" id="eUserName">YOU</span>
+      </div>
+      <div class="end-score-sep">vs</div>
+      <div class="end-score-box cpu">
+        <span class="escore cpu" id="eCpu">0</span>
+        <span class="ename">CPU</span>
+      </div>
+    </div>
+
+    <!-- SESSION HISTORY -->
+    <div class="history-panel">
+      <h3 class="hist-title">⚡ THIS SESSION</h3>
+      <div class="hist-list" id="histList"></div>
+    </div>
+
+    <div class="end-actions">
+      <button class="btn-neon" onclick="playAgain()">PLAY AGAIN <span class="btn-arrow">→</span></button>
+      <button class="btn-ghost" onclick="doLogout()">LOGOUT</button>
+    </div>
+  </div>
+</section>
+
+<script src="/static/js/fx.js"></script>
+<script src="/static/js/game.js"></script>
+</body>
+</html>
